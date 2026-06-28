@@ -54,13 +54,22 @@ const installedAppsCollection = database.collection('installedApps');
 
 app.get('/apps', async (req, res) => {
   try {
+    console.log(req.query);
+    const { limit, skip } = req.query;
     // Fetch apps with filters
-    const apps = await builtAppsCollection.find().toArray();
+    const appsData = await builtAppsCollection
+      .find()
+      .limit(Number(limit))
+      .skip(Number(skip))
+      .project({
+        description: 0,
+      })
+      .toArray();
 
     // Count total matching documents
-    const count = await builtAppsCollection.countDocuments(query);
+    const countApps = await builtAppsCollection.countDocuments({});
 
-    res.send({ apps, count });
+    res.send({ appsData, countApps });
   } catch (error) {
     console.log(error);
     res.status(500).json({ error: 'Internal Server Error' });
