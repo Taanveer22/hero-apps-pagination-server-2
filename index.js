@@ -54,11 +54,17 @@ const installedAppsCollection = database.collection('installedApps');
 
 app.get('/apps', async (req, res) => {
   try {
+    const { limit, skip, sortField, sortOrder } = req.query;
     console.log(req.query);
-    const { limit, skip } = req.query;
+
+    const sortOption = {};
+    sortOption[sortField] = sortOrder === 'asc' ? 1 : -1;
+    console.log(sortOption);
+
     // Fetch apps with filters
     const appsData = await builtAppsCollection
       .find()
+      .sort(sortOption)
       .limit(Number(limit))
       .skip(Number(skip))
       .project({
