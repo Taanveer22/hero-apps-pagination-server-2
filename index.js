@@ -54,16 +54,22 @@ const installedAppsCollection = database.collection('installedApps');
 
 app.get('/apps', async (req, res) => {
   try {
-    const { limit, skip, sortField, sortOrder } = req.query;
+    const { limit, skip, sortField, sortOrder, searchText } = req.query;
     console.log(req.query);
 
     const sortOption = {};
     sortOption[sortField] = sortOrder === 'asc' ? 1 : -1;
     console.log(sortOption);
 
+    let query = {};
+    if (searchText) {
+      query.title = { $regex: searchText, $options: 'i' };
+    }
+    console.log(query);
+
     // Fetch apps with filters
     const appsData = await builtAppsCollection
-      .find()
+      .find(query)
       .sort(sortOption)
       .limit(Number(limit))
       .skip(Number(skip))
@@ -73,7 +79,7 @@ app.get('/apps', async (req, res) => {
       .toArray();
 
     // Count total matching documents
-    const countApps = await builtAppsCollection.countDocuments({});
+    const countApps = await builtAppsCollection.countDocuments(query);
 
     res.send({ appsData, countApps });
   } catch (error) {
